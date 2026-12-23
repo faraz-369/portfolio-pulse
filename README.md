@@ -1,6 +1,6 @@
 # PortfolioPulse
 
-**GitHub repository:** `Portfolio-pulse-main`
+**GitHub repository:** [`faraz-369/portfolio-pulse`](https://github.com/faraz-369/portfolio-pulse)
 
 A standalone business-portfolio reporting platform demonstrating application engineering with FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, CSV ingestion, deterministic KPIs, JWT authentication and role-based access control. **Next.js is the primary application interface**; the existing Streamlit client remains available as an optional legacy/demo frontend.
 
