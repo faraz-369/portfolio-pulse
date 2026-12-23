@@ -9,7 +9,12 @@ from app.processing import ingest
 from fastapi.testclient import TestClient
 from scripts import demo_portfolio
 from scripts.demo_portfolio import build_demo_portfolio
-from scripts.setup_production import create_admin, direct_url
+from scripts.setup_production import (
+    check_connection,
+    create_admin,
+    direct_url,
+    url_problem,
+)
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -138,6 +143,26 @@ def test_first_admin_belongs_to_a_separate_organisation(factory):
 
         assert owner.role == "admin"
         assert db.get(Organization, owner.organization_id).slug == "my-team"
+
+
+def test_setup_rejects_bad_pastes_without_repeating_them():
+    good = "postgresql://owner:hidden-value@ep-a.aws.neon.tech/db?sslmode=require&channel_binding=require"
+
+    assert url_problem(good) is None
+    for bad in ("", good + good, good[:30], good[12:], good.split("?")[0]):
+        assert url_problem(bad)
+        assert "hidden-value" not in url_problem(bad)
+
+
+def test_setup_connection_errors_never_show_the_password():
+    class BrokenEngine:
+        def connect(self):
+            raise RuntimeError("bad value: postgresql://owner:hidden-value@host/db")
+
+    with pytest.raises(SystemExit) as stopped:
+        check_connection(BrokenEngine())
+
+    assert "hidden-value" not in str(stopped.value)
 
 
 def test_migrations_use_neons_direct_endpoint():

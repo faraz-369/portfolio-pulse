@@ -35,6 +35,45 @@ def _ask_password() -> str:
             return password
 
 
+def url_problem(url: str) -> str | None:
+    """Explain a bad paste without repeating any of it."""
+    if not url:
+        return "Nothing was pasted."
+    if url.count("://") > 1:
+        return "It was pasted more than once. Paste it once, then press Enter."
+    if not re.fullmatch(r"postgres(ql)?(\+psycopg)?://[^:@/\s]+:[^@/\s]+@[^@/\s]+/\S+", url):
+        return "That is not a complete connection string. Use the Copy button in Neon."
+    if "sslmode=" not in url:
+        return "It must end with ?sslmode=require. Copy the whole string."
+    return None
+
+
+def _ask_database_url() -> str:
+    print("Paste the connection string once. Nothing appears as you paste.")
+    while True:
+        url = getpass.getpass("Database connection string (hidden): ")
+        url = url.strip().strip("'\"")
+        problem = url_problem(url)
+        if problem is None:
+            print("Received.")
+            return url
+        print(problem)
+
+
+def check_connection(engine) -> None:
+    """Fail with a plain message: driver errors can contain the password."""
+    try:
+        with engine.connect():
+            return
+    except Exception as error:  # noqa: BLE001 - never let the driver text through
+        rejected = "password authentication failed" in str(error)
+    sys.exit(
+        "Neon rejected the password. Copy a fresh connection string and try again."
+        if rejected
+        else "Could not connect. Check the connection string and your internet."
+    )
+
+
 def direct_url(url: str) -> str:
     """Migrations need Neon's direct endpoint, not its transaction pooler."""
     return re.sub(r"-pooler(\.[^/@]*neon\.tech)", r"\1", url.strip().strip("'\""))
@@ -73,7 +112,7 @@ def create_admin(db, organization: str, name: str, email: str, password: str) ->
 
 
 def main() -> None:
-    configure_environment(getpass.getpass("Database connection string (hidden): "))
+    configure_environment(_ask_database_url())
 
     from alembic import command
     from alembic.config import Config
@@ -84,7 +123,8 @@ def main() -> None:
 
     from scripts.demo_portfolio import build_demo_portfolio
 
-    print(f"Database host: {engine.url.host}")
+    check_connection(engine)
+    print(f"Connected to: {engine.url.host}")
     if input("Create the tables here? Type yes to continue: ").strip().lower() != "yes":
         sys.exit("Stopped. Nothing was changed.")
 
