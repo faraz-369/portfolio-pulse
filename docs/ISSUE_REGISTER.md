@@ -21,7 +21,7 @@ Severity reflects user or data impact, not effort.
 | ISS-010 | `parse_and_validate` has large uncovered branches | Low | Coverage | — | Open |
 | ISS-011 | No login rate limiting, token revocation, password reset, or MFA | Medium | Inspection | — | Open |
 | ISS-012 | Alembic history is metadata-driven and not reproducible | Medium | Inspection | Yes | Documented |
-| ISS-013 | Compose requires `.env` but setup does not create it | Low | Inspection | Yes | Open |
+| ISS-013 | Compose requires `.env` but setup does not create it | Low | Inspection | Yes | Fixed |
 | ISS-014 | Default template selection ignores periods bound to an inactive template | Low | Inspection | No | Open |
 | ISS-015 | Company create returned 200 instead of 201 | Low | Test | Yes | Fixed |
 
@@ -223,7 +223,10 @@ fails with "env file not found" because the file is referenced but absent.
 `README.md` step 3 tells the user to copy `.env.example`, so this is a
 first-run trap rather than an undocumented requirement.
 
-**Fix.** Not changed. `docs/DEPLOYMENT_GUIDE.md` and the README both state the
+**Fix.** Resolved since: `docker-compose.yml` no longer uses `env_file`, and the
+README quick start uses `.env.local.example`.
+
+**Original note.** Not changed. `docs/DEPLOYMENT_GUIDE.md` and the README both state the
 copy step, and the deployment guide lists the symptom and fix. A future
 improvement is to drop `env_file` and rely on `environment:` defaults, or add a
 `make setup` target that creates `.env`.

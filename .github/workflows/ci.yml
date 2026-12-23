@@ -96,5 +96,9 @@ jobs:
         run: npx tsc --noEmit
       - name: Build
         run: npm run build
+      # Test the build above, not the dev server: on-demand compilation makes
+      # first page loads slower than the assertions allow.
       - name: Browser workflow
+        env:
+          PORTFOLIOPULSE_E2E_PRODUCTION_FRONTEND: "true"
         run: npm run test:e2e

@@ -127,8 +127,6 @@ export async function createSubmitterAction(
 
 export async function deactivateCompanyAction(
   companyId: string,
-  _previous: CompanyActionState,
-  _formData: FormData,
 ): Promise<CompanyActionState> {
   await requireUser(["admin"]);
   const token = await requireToken();

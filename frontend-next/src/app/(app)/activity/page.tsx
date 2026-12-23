@@ -21,6 +21,19 @@ function humanise(value: string): string {
   return value.replace(/_/g, " ");
 }
 
+/** Name the outcome of a state change, so approvals and rejections stand out. */
+function auditTitle(entry: AuditLogEntry): string {
+  const details = entry.details_json;
+  if (entry.action === "submission_state_changed" && details) {
+    const { previous_state: from, new_state: to } = details;
+    if (typeof to === "string") {
+      // Recording a review keeps the submission in the same state.
+      return from === to ? "submission reviewed" : `submission ${humanise(to)}`;
+    }
+  }
+  return humanise(entry.action);
+}
+
 function AuditList({ entries }: { entries: AuditLogEntry[] }) {
   if (entries.length === 0) {
     return <p className="text-sm text-muted-foreground">No audit entries yet.</p>;
@@ -32,7 +45,7 @@ function AuditList({ entries }: { entries: AuditLogEntry[] }) {
         <li key={entry.id} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-medium text-foreground">
-              {humanise(entry.action)}
+              {auditTitle(entry)}
             </p>
             <span className="text-xs text-muted-foreground">
               {formatDateTime(entry.created_at)}

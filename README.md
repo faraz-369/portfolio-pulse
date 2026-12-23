@@ -141,6 +141,8 @@ npm --prefix frontend-next ci
 npm --prefix frontend-next run test:e2e
 ```
 
+CI tests the production build instead. To do the same locally, run `npm --prefix frontend-next run build` and set `$env:PORTFOLIOPULSE_E2E_PRODUCTION_FRONTEND = "true"` first. The dev server compiles pages on demand and can be too slow for the test's time limits.
+
 ## API overview
 All endpoints are under `/api/v1`. See Swagger for schemas and interactive requests.
 - Auth: `/auth/login`, `/auth/me`, `/auth/change-password`
@@ -208,7 +210,9 @@ The implementation includes the following correctness changes:
 - Company trend output is ordered chronologically by reporting year and month.
 - Regression tests cover leap-year month boundaries and the password-change flow.
 
-Latest local verification (2026-12-07, Windows, Python 3.12 virtual environment, PostgreSQL 16 container): 78 tests passed and 5 were skipped; the 5 skipped tests are the PostgreSQL integration tests, which pass 5/5 when `PORTFOLIOPULSE_TEST_DATABASE_URL` points at an isolated database whose name ends in `_test`. Ruff passes with no findings. Alembic upgrades an empty PostgreSQL database to `0006_identity_indexes` and `alembic check` reports no schema drift. These results are specific to this workspace and do not establish a clean CI run or production readiness; see `docs/RELEASE_VERIFICATION.md` and `docs/BASELINE_VERIFICATION.md` for the full command log.
+Latest local verification (2026-12-23, Windows, Python 3.13): 94 backend tests passed and the 5 PostgreSQL tests were skipped because no local PostgreSQL was running. Ruff, ESLint, TypeScript and the production build pass, and the Playwright workflow passes against that build. The deployed site has not been verified: sign-in there still returned a server error on this date.
+
+Earlier local verification (2026-12-07, Windows, Python 3.12 virtual environment, PostgreSQL 16 container): 78 tests passed and 5 were skipped; the 5 skipped tests are the PostgreSQL integration tests, which pass 5/5 when `PORTFOLIOPULSE_TEST_DATABASE_URL` points at an isolated database whose name ends in `_test`. Ruff passes with no findings. Alembic upgrades an empty PostgreSQL database to `0006_identity_indexes` and `alembic check` reports no schema drift. These results are specific to this workspace and do not establish a clean CI run or production readiness; see `docs/RELEASE_VERIFICATION.md` and `docs/BASELINE_VERIFICATION.md` for the full command log.
 
 
 ## What makes this project worth reviewing

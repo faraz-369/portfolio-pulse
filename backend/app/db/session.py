@@ -1,4 +1,5 @@
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -19,12 +20,15 @@ else:
         "pool_size": settings.db_pool_size,
         "max_overflow": settings.db_max_overflow,
     }
-    pool_class = (
-        NullPool
-        if "pooler.supabase.com" in settings.database_url
-        and ":6543/" in settings.database_url
-        else None
-    )
+    pool_class = None
+    url = make_url(settings.database_url)
+    if (url.host or "").endswith("pooler.supabase.com") and url.port == 6543:
+        # Supabase's transaction pooler already pools connections. NullPool
+        # rejects sizing options, and server-side prepared statements do not
+        # survive a connection being handed to another client.
+        pool_class = NullPool
+        engine_options = {}
+        connect_args["prepare_threshold"] = None
 
 engine_options["connect_args"] = connect_args
 if pool_class is not None:

@@ -2,6 +2,7 @@
 
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useActionState, useMemo } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,26 @@ import {
 } from "./actions";
 
 const INITIAL: LifecycleActionState = {};
+
+type LifecycleAction = (
+  previous: LifecycleActionState,
+  formData: FormData,
+) => Promise<LifecycleActionState>;
+
+/**
+ * A successful review or decision removes its own form from the page, taking
+ * any inline message with it. The toast lives in the root layout, so the
+ * confirmation is still visible afterwards.
+ */
+function withSuccessToast(action: LifecycleAction): LifecycleAction {
+  return async (previous, formData) => {
+    const result = await action(previous, formData);
+    if (result.status === "success" && result.message) {
+      toast.success(result.message);
+    }
+    return result;
+  };
+}
 
 function ActionMessage({ state }: { state: LifecycleActionState }) {
   if (!state.message) return null;
@@ -43,7 +64,7 @@ export function ReviewControl({
   submissionId: string;
 }) {
   const action = useMemo(
-    () => reviewSubmissionAction.bind(null, submissionId),
+    () => withSuccessToast(reviewSubmissionAction.bind(null, submissionId)),
     [submissionId],
   );
   const [state, formAction, pending] = useActionState(action, INITIAL);
@@ -81,7 +102,10 @@ function DecisionForm({
   decision: "approved" | "rejected";
 }) {
   const action = useMemo(
-    () => decideSubmissionAction.bind(null, submissionId, decision),
+    () =>
+      withSuccessToast(
+        decideSubmissionAction.bind(null, submissionId, decision),
+      ),
     [submissionId, decision],
   );
   const [state, formAction, pending] = useActionState(action, INITIAL);

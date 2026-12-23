@@ -50,7 +50,8 @@ them against its own isolated PostgreSQL service.
 
 `npm run test:e2e` starts the API with a temporary SQLite database under the
 system temp directory and seeds synthetic admin/analyst users. It starts the
-Next.js development server on ports 3100/8101, runs the complete browser
+Next.js development server on ports 3100/8101 (or the production build when
+`PORTFOLIOPULSE_E2E_PRODUCTION_FRONTEND=true`, as CI does), runs the complete browser
 workflow, then shuts down both servers and removes the temporary database.
 The test runner has `reuseExistingServer: false`; it never attaches to an
 already running app. It does not read `.env` or use Docker/Supabase.

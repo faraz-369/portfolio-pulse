@@ -77,3 +77,11 @@ Not yet completed. The browser test has not verified the full reporting workflow
 1. Share the Vercel deployment/project page or provide redacted build/runtime log excerpts around the sign-in attempt, including timestamps and request IDs if available. Do not include secret values or personal data.
 2. Provide redacted Vercel runtime/build logs and confirm required environment-variable names/presence, especially the internal backend binding and database URL configuration. Never include secret values.
 3. Review the proposed production migration and first-admin procedure. Explicit approval is required before any production schema/data write.
+
+## Update 2026-12-23 (supersedes the browser-test status above)
+
+- **Forms stuck in their pending state: fixed.** The server action succeeded but the page never updated. In a repeated check, 13 of 14 period creations froze on the original code and 0 of 14 after removing `src/app/(app)/loading.tsx`. Removing the `revalidatePath` calls instead also stopped it, so the fault is in how the route-level loading boundary and revalidation interact. Do not re-add that file without repeating the check.
+- **Backend crash with Supabase's transaction pooler (port 6543): fixed.** `NullPool` was given pool-sizing options, so the engine raised `TypeError` at import. `tests/test_session.py` covers it. Whether this caused the live sign-in error is unproven, because the Vercel settings and logs were not available.
+- Review and decision confirmations now appear as a toast, because the form that showed them is removed on success. The audit log names each outcome, for example "submission approved". The Inter font is now applied.
+- **Browser workflow: passed** against the production build, from company setup to sign-out.
+- **Still outstanding:** live sign-in returns a server error; production migrations and a first administrator need the owner's approval; the five PostgreSQL tests run only in CI.
