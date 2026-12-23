@@ -199,3 +199,27 @@ def test_configuration_errors_do_not_include_secret_values():
 
     assert "randomly generated 64-character hexadecimal secret" in str(error.value)
     assert secret_value not in str(error.value)
+
+
+def test_production_tolerates_stray_characters_from_pasting():
+    url = "postgresql://app_user:test-password@db.example.test/app?sslmode=require"
+    settings = _production_settings(
+        environment=" production\n",
+        secret_key="a" * 64 + "\r\n",
+        database_url=f"psql '{url}'\n",
+        cors_origins='"https://app.example.com" ',
+        enable_public_demo=" true\n",
+    )
+
+    assert settings.secret_key == "a" * 64
+    assert settings.database_url == url.replace("postgresql", "postgresql+psycopg", 1)
+    assert settings.trusted_cors_origins == ["https://app.example.com"]
+    assert settings.enable_public_demo is True
+
+
+def test_production_rejects_a_connection_string_pasted_twice():
+    url = "postgresql://app_user:test-password@db.example.test/app?sslmode=require"
+    with pytest.raises(ValueError) as error:
+        _production_settings(database_url=url + url)
+
+    assert "test-password" not in str(error.value)

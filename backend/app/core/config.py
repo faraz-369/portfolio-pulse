@@ -1,7 +1,7 @@
 import re
 from urllib.parse import urlsplit
 
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -32,6 +32,17 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
     )
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _clean_pasted_value(cls, value):
+        """Hosting dashboards keep stray spaces, newlines and quotes verbatim."""
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1].strip()
+        return value
 
     def __init__(self, **values):
         try:
@@ -66,7 +77,10 @@ class Settings(BaseSettings):
                 "64-character hexadecimal secret."
             )
 
-        self.database_url = self.database_url.strip()
+        # Neon can copy the string as a ready-made psql command.
+        command = re.fullmatch(r"psql\s+(['\"]?)(\S+)\1", self.database_url)
+        if command:
+            self.database_url = command.group(2)
         if not self.database_url:
             raise ValueError("DATABASE_URL is required in production.")
         # Neon and other hosts hand out a driverless URL. Psycopg 3 is the only
