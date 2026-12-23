@@ -1,5 +1,7 @@
 # PortfolioPulse
 
+**Live demo:** [portfolio-pulse-sand.vercel.app](https://portfolio-pulse-sand.vercel.app) (choose **Try the demo**; no account needed)
+
 **GitHub repository:** [`faraz-369/portfolio-pulse`](https://github.com/faraz-369/portfolio-pulse)
 
 A standalone business-portfolio reporting platform demonstrating application engineering with FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, CSV ingestion, deterministic KPIs, JWT authentication and role-based access control. **Next.js is the primary application interface**; the existing Streamlit client remains available as an optional legacy/demo frontend.
@@ -214,7 +216,7 @@ The implementation includes the following correctness changes:
 - Company trend output is ordered chronologically by reporting year and month.
 - Regression tests cover leap-year month boundaries and the password-change flow.
 
-Latest local verification (2026-12-24, Windows, Python 3.13): 107 backend tests passed and the 6 PostgreSQL tests were skipped because no local PostgreSQL was running. Ruff, ESLint, TypeScript and the production build pass, and the Playwright workflow passes against that build. The deployed site has not been verified: sign-in there still returned a server error on this date.
+Latest local verification (2026-12-24, Windows, Python 3.13): 107 backend tests passed and the 6 PostgreSQL tests were skipped because no local PostgreSQL was running. Ruff, ESLint, TypeScript and the production build pass, and the Playwright workflow passes against that build. The deployed site was checked on the same date: the demo opens the dashboard, companies, reports and analytics pages, wrong credentials are refused, and the demo account is kept out of reporting administration. Admin sign-in and uploads on the deployed site were not part of that check.
 
 Earlier local verification (2026-12-07, Windows, Python 3.12 virtual environment, PostgreSQL 16 container): 78 tests passed and 5 were skipped; the 5 skipped tests are the PostgreSQL integration tests, which pass 5/5 when `PORTFOLIOPULSE_TEST_DATABASE_URL` points at an isolated database whose name ends in `_test`. Ruff passes with no findings. Alembic upgrades an empty PostgreSQL database to `0006_identity_indexes` and `alembic check` reports no schema drift. These results are specific to this workspace and do not establish a clean CI run or production readiness; see `docs/RELEASE_VERIFICATION.md` and `docs/BASELINE_VERIFICATION.md` for the full command log.
 
