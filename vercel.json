@@ -4,7 +4,7 @@
     "backend": {
       "root": "backend/",
       "framework": "fastapi",
-      "entrypoint": "app.main:app"
+      "entrypoint": "app.server:app"
     },
     "frontend-next": {
       "root": "frontend-next/",
