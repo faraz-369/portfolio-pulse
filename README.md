@@ -21,6 +21,10 @@ A standalone business-portfolio reporting platform demonstrating application eng
 - Optional Streamlit workspace preserved for existing demos and workflows.
 - Pytest suite, Ruff configuration, Docker Compose and GitHub Actions.
 
+## Going live
+
+Vercel hosts the website and API, and Neon hosts PostgreSQL. See [docs/LIVE_SETUP.md](docs/LIVE_SETUP.md). An optional "Try the demo" button gives visitors view-only access to synthetic data.
+
 ## Quick start (Windows + VS Code)
 
 PortfolioPulse's root `.env` is not used by the local Compose stack. Compose is pinned to a local-only PostgreSQL URL and does not inject the root `.env`; migrations are a separate, explicit command. This avoids accidentally using a developer's remote database URL.
@@ -210,7 +214,7 @@ The implementation includes the following correctness changes:
 - Company trend output is ordered chronologically by reporting year and month.
 - Regression tests cover leap-year month boundaries and the password-change flow.
 
-Latest local verification (2026-12-23, Windows, Python 3.13): 94 backend tests passed and the 5 PostgreSQL tests were skipped because no local PostgreSQL was running. Ruff, ESLint, TypeScript and the production build pass, and the Playwright workflow passes against that build. The deployed site has not been verified: sign-in there still returned a server error on this date.
+Latest local verification (2026-12-24, Windows, Python 3.13): 107 backend tests passed and the 6 PostgreSQL tests were skipped because no local PostgreSQL was running. Ruff, ESLint, TypeScript and the production build pass, and the Playwright workflow passes against that build. The deployed site has not been verified: sign-in there still returned a server error on this date.
 
 Earlier local verification (2026-12-07, Windows, Python 3.12 virtual environment, PostgreSQL 16 container): 78 tests passed and 5 were skipped; the 5 skipped tests are the PostgreSQL integration tests, which pass 5/5 when `PORTFOLIOPULSE_TEST_DATABASE_URL` points at an isolated database whose name ends in `_test`. Ruff passes with no findings. Alembic upgrades an empty PostgreSQL database to `0006_identity_indexes` and `alembic check` reports no schema drift. These results are specific to this workspace and do not establish a clean CI run or production readiness; see `docs/RELEASE_VERIFICATION.md` and `docs/BASELINE_VERIFICATION.md` for the full command log.
 

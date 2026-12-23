@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app import analytics
 from app.core.config import settings
 from app.db.session import get_db
+from app.demo_accounts import DEMO_ORGANIZATION_SLUG, DEMO_VIEWER_EMAIL
 from app.lifecycle import approve_submission, mark_reviewed
 from app.models import (
     AuditLog,
@@ -288,6 +289,36 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
     user.last_login_at = datetime.now(UTC)
     db.commit()
+    return {"access_token": create_access_token(user)}
+
+
+def _public_demo_viewer(db: Session) -> User | None:
+    """The shared demo account, only while it is safe to hand out."""
+    if not settings.enable_public_demo:
+        return None
+    user = find_user_by_email(db, DEMO_VIEWER_EMAIL)
+    if (
+        user is None
+        or user.role != "viewer"
+        or not user.is_active
+        or not user.organization.is_active
+        or user.organization.slug != DEMO_ORGANIZATION_SLUG
+    ):
+        return None
+    return user
+
+
+@app.get("/api/v1/auth/demo")
+def demo_status(db: Session = Depends(get_db)):
+    return {"enabled": _public_demo_viewer(db) is not None}
+
+
+@app.post("/api/v1/auth/demo", response_model=TokenOut)
+def demo_login(db: Session = Depends(get_db)):
+    """Sign a visitor in to the synthetic tenant with read-only access."""
+    user = _public_demo_viewer(db)
+    if user is None:
+        raise HTTPException(status_code=404, detail="The demo is not available")
     return {"access_token": create_access_token(user)}
 
 

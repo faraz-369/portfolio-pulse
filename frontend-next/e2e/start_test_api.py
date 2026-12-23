@@ -21,6 +21,7 @@ def main() -> None:
             "ENVIRONMENT": "development",
             "SECRET_KEY": "phase4-e2e-only-secret-key-not-for-reuse",
             "ENABLE_DEMO_SEEDING": "false",
+            "ENABLE_PUBLIC_DEMO": "true",
             "CORS_ORIGINS": "http://127.0.0.1:3100",
         }
     )
@@ -29,6 +30,7 @@ def main() -> None:
     from app.db.session import SessionLocal, engine
     from app.models import Organization, User
     from app.security import hash_password
+    from scripts.demo_portfolio import build_demo_portfolio
 
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
@@ -54,6 +56,7 @@ def main() -> None:
             ]
         )
         db.commit()
+        build_demo_portfolio(db)
 
     try:
         import uvicorn

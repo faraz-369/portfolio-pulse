@@ -29,7 +29,7 @@ export function KpiCard({
     <Card size="sm" className={cn("gap-0 py-4", className)}>
       <CardContent className="space-y-1">
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className={cn("num text-2xl leading-8 font-semibold", TONE[tone])}>
+        <p className={cn("num text-lg leading-8 font-semibold lg:text-2xl", TONE[tone])}>
           {value}
         </p>
         {detail ? (

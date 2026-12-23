@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { Brand } from "@/components/layout/brand";
+import { getDemoStatus } from "@/lib/api/endpoints";
 import { getSessionUser } from "@/lib/auth/session";
 
+import { DemoButton } from "./demo-button";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -17,6 +19,11 @@ export default async function LoginPage({
   if (user) redirect("/dashboard");
 
   const { next } = await searchParams;
+  // The sign-in form must still render when the API is unreachable.
+  const demoEnabled = await getDemoStatus().then(
+    (status) => status.enabled,
+    () => false,
+  );
   const showDemoHint = process.env.NODE_ENV !== "production";
 
   return (
@@ -68,6 +75,7 @@ export default async function LoginPage({
           <div className="mt-6">
             <LoginForm next={next ?? "/dashboard"} />
           </div>
+          {demoEnabled ? <DemoButton /> : null}
         </div>
       </main>
     </div>

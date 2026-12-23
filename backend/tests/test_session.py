@@ -17,6 +17,8 @@ REPORT = (
     [
         ("aws-0-eu-west-1.pooler.supabase.com:6543", "NullPool"),
         ("aws-0-eu-west-1.pooler.supabase.com:5432", "QueuePool"),
+        ("ep-test-123-pooler.eu-central-1.aws.neon.tech", "NullPool"),
+        ("ep-test-123.eu-central-1.aws.neon.tech", "QueuePool"),
         ("db.example.com:5432", "QueuePool"),
     ],
 )

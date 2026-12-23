@@ -46,6 +46,14 @@ export function login(email: string, password: string) {
   });
 }
 
+export function demoLogin() {
+  return apiRequest<LoginResponse>("/auth/demo", { method: "POST", token: null });
+}
+
+export function getDemoStatus() {
+  return apiRequest<{ enabled: boolean }>("/auth/demo", { token: null });
+}
+
 export function getMe(token: string) {
   return apiRequest<User>("/auth/me", { token });
 }

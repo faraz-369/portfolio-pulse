@@ -16,6 +16,7 @@ from app.models import (
 )
 from app.processing import ingest
 from app.security import hash_password
+from scripts.demo_portfolio import build_demo_portfolio
 from sqlalchemy import create_engine, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
@@ -271,3 +272,13 @@ def test_postgres_ingestion_persists_submission_context_before_metrics(postgres_
     )
     assert metric is not None
     assert metric.revenue == Decimal("125.50")
+
+
+def test_public_demo_builds_on_postgresql(postgres_session):
+    session = postgres_session
+
+    assert build_demo_portfolio(session) is True
+    assert build_demo_portfolio(session) is False
+    statuses = session.scalars(select(ReportSubmission.submission_status)).all()
+    assert sorted(set(statuses)) == ["approved", "pending_review", "validation_failed"]
+    assert len(statuses) == 25

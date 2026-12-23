@@ -22,13 +22,20 @@ else:
     }
     pool_class = None
     url = make_url(settings.database_url)
-    if (url.host or "").endswith("pooler.supabase.com") and url.port == 6543:
-        # Supabase's transaction pooler already pools connections. NullPool
-        # rejects sizing options, and server-side prepared statements do not
-        # survive a connection being handed to another client.
+    host = url.host or ""
+    supabase_pooler = host.endswith("pooler.supabase.com") and url.port == 6543
+    neon_pooler = host.endswith(".neon.tech") and "-pooler." in host
+    if supabase_pooler or neon_pooler:
+        # A transaction pooler already pools connections. NullPool rejects
+        # sizing options, prepared statements do not survive a connection
+        # being handed to another client, and PgBouncer refuses the
+        # statement_timeout startup option.
         pool_class = NullPool
         engine_options = {}
-        connect_args["prepare_threshold"] = None
+        connect_args = {
+            "connect_timeout": settings.db_connect_timeout,
+            "prepare_threshold": None,
+        }
 
 engine_options["connect_args"] = connect_args
 if pool_class is not None:

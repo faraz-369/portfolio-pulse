@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 2 * 1024 * 1024
     demo_password: str | None = None
     enable_demo_seeding: bool = False
+    enable_public_demo: bool = False
     db_pool_size: int = 5
     db_max_overflow: int = 10
     db_pool_recycle: int = 1800
@@ -65,8 +66,16 @@ class Settings(BaseSettings):
                 "64-character hexadecimal secret."
             )
 
-        if not self.database_url.strip():
+        self.database_url = self.database_url.strip()
+        if not self.database_url:
             raise ValueError("DATABASE_URL is required in production.")
+        # Neon and other hosts hand out a driverless URL. Psycopg 3 is the only
+        # installed driver, so name it rather than making the operator edit it.
+        for prefix in ("postgresql://", "postgres://"):
+            if self.database_url.startswith(prefix):
+                self.database_url = (
+                    "postgresql+psycopg://" + self.database_url[len(prefix):]
+                )
         try:
             database_url = make_url(self.database_url)
         except (ArgumentError, TypeError, ValueError):

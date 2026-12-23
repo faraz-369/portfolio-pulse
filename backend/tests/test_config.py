@@ -125,8 +125,17 @@ def test_production_accepts_tls_modes(ssl_mode):
 def test_production_requires_psycopg3_driver():
     with pytest.raises(ValueError, match="Psycopg 3 driver"):
         _production_settings(
-            database_url="postgresql://app_user:test-password@db.example.test:5432/app?sslmode=require"
+            database_url="postgresql+psycopg2://app_user:test-password@db.example.test:5432/app?sslmode=require"
         )
+
+
+@pytest.mark.parametrize("scheme", ["postgresql", "postgres"])
+def test_production_accepts_a_driverless_postgres_url(scheme):
+    settings = _production_settings(
+        database_url=f"{scheme}://app_user:test-password@db.example.test/app?sslmode=require&channel_binding=require"
+    )
+
+    assert settings.database_url.startswith("postgresql+psycopg://app_user:")
 
 
 def test_invalid_database_url_errors_do_not_echo_the_url():

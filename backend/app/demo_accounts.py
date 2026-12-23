@@ -1,6 +1,7 @@
 from sqlalchemy import Connection, text
 
 DEMO_ORGANIZATION_SLUG = "demo-portfolio"
+DEMO_VIEWER_EMAIL = "viewer@portfoliopulse.example.com"
 
 DEMO_EMAIL_MIGRATIONS = {
     "admin@portfoliopulse.local": "admin@portfoliopulse.example.com",

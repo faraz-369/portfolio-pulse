@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "../api/client";
-import { login } from "../api/endpoints";
+import { demoLogin, login } from "../api/endpoints";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "./session";
 
 export interface LoginState {
@@ -54,6 +54,19 @@ export async function loginAction(
 
   await setSessionCookie(accessToken);
   redirect(next);
+}
+
+export async function demoLoginAction(): Promise<LoginState> {
+  let accessToken: string;
+  try {
+    accessToken = (await demoLogin()).access_token;
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+
+  await setSessionCookie(accessToken);
+  redirect("/dashboard");
 }
 
 export async function logoutAction(): Promise<void> {

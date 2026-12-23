@@ -92,7 +92,7 @@ export default async function DashboardPage() {
           }
         />
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <KpiCard
             label="Revenue"
             value={<Money value={overview.revenue} />}
@@ -162,7 +162,7 @@ export default async function DashboardPage() {
       <div className="space-y-4">
         <CoverageBanner periods={overview.latest_reporting_periods} />
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <KpiCard
             label="Revenue"
             value={<Money value={overview.total_revenue} />}
